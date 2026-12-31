@@ -137,6 +137,7 @@ def follow(the_file):
         while True:
             # Check if we need to (re)open the file
             if f is None or _should_reopen_file(the_file, current_inode, current_size) or _check_rotation_signal():
+                is_initial = f is None
                 if f is not None:
                     f.close()
                     if _check_rotation_signal():
@@ -151,7 +152,8 @@ def follow(the_file):
                     logging.error(f"Failed to open {the_file} after {max_retries} retries")
                     break
                 
-                f.seek(0, 2)  # seek to eof
+                if is_initial:
+                    f.seek(0, 2)  # seek to eof on initial open only
                 retry_count = 0
             
             # Read new lines
